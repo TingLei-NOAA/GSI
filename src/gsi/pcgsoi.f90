@@ -301,7 +301,9 @@ subroutine pcgsoi()
 
 
 !    Adjoint of control to state
+     call timer_ini('pcgsoi.c2s_ad')
      call c2s_ad(gradx,rval,rbias,llprt)
+     call timer_fnl('pcgsoi.c2s_ad')
 
 !    Print initial Jo table
      if (iter==0) then
@@ -332,7 +334,9 @@ subroutine pcgsoi()
      end if
 
 !    2. Multiply by background error
+     call timer_ini('pcgsoi.multb')
      call multb(gradx,grady)
+     call timer_fnl('pcgsoi.multb')
 
      if(ortho) then
 !       save gradients
@@ -415,7 +419,9 @@ subroutine pcgsoi()
         end do
         call read_guess_solution(diry,mype,read_success)
 !       Multiply by background error
+        call timer_ini('pcgsoi.multb')
         call multb(diry,dirx)
+        call timer_fnl('pcgsoi.multb')
         restart=.false.
      endif
      gsave=gnorm(3)
@@ -426,7 +432,9 @@ subroutine pcgsoi()
         rval(ii)=zero
      end do
      rbias=zero
+     call timer_ini('pcgsoi.c2s')
      call c2s(dirx,rval,rbias,.false.,.true.)
+     call timer_fnl('pcgsoi.c2s')
 
 !    Calculate stepsize
      call stpcalc(stp,sval,sbias,dirx,rval,rbias, &
@@ -556,7 +564,9 @@ subroutine pcgsoi()
 
      call intall(sval,sbias,rval,rbias)
      gradx=zero
+     call timer_ini('pcgsoi.c2s_ad')
      call c2s_ad(gradx,rval,rbias,llprt)
+     call timer_fnl('pcgsoi.c2s_ad')
   
 !    Add contribution from background term
      do i=1,nclen
@@ -564,7 +574,9 @@ subroutine pcgsoi()
      end do
   
 !    Multiply by background error
+     call timer_ini('pcgsoi.multb')
      call multb(gradx,grady)
+     call timer_fnl('pcgsoi.multb')
 
 ! Print final Jo table
      zgend=dot_product(gradx,grady,r_quad)
@@ -624,7 +636,9 @@ subroutine pcgsoi()
 
 ! Update guess (model background, bias correction) fields
 ! if (mype==0) write(6,*)'pcgsoi: Updating guess'
+  call timer_ini('pcgsoi.update_guess')
   if(iwrtinc<=0) call update_guess(sval,sbias)
+  call timer_fnl('pcgsoi.update_guess')
 
 ! gsd cloud analysis  after iteration
   if(jiter == miter) then
@@ -641,7 +655,9 @@ subroutine pcgsoi()
 ! Write output analysis files
   if(.not.l4dvar) call prt_guess('analysis')
   call prt_state_norms(sval(1),'increment')
+  call timer_ini('pcgsoi.write_all')
   if (twodvar_regional .or. jiter == miter) call write_all(-1)
+  call timer_fnl('pcgsoi.write_all')
 
 ! Overwrite guess with increment (4d-var only, for now)
   if (iwrtinc>0) then

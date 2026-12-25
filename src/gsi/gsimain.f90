@@ -15,7 +15,7 @@
    use gsi_4dvar, only: l4dvar
    use gsi_4dcouplermod, only: gsi_4dcoupler_init_traj
    use gsi_4dcouplermod, only: gsi_4dcoupler_final_traj
-   use timermod, only: timer_pri
+   use timermod, only: timer_ini, timer_fnl, timer_allflush
    use kinds, only: i_kind
    use mpeu_util, only: die
    implicit none
@@ -630,7 +630,9 @@
 !     if(ier/=0) call die(myname,'gsi_4dcoupler_init_traj(), rc =',ier)
 !  endif
 
+   call timer_ini('gsimain_run')
    call gsimain_run(init_pass=.true.,last_pass=.true.)
+   call timer_fnl('gsimain_run')
 
 ! Finalize atmospheric AD and TL model trajectory
    if(l4dvar) then
@@ -638,7 +640,7 @@
       if(ier/=0) call die(myname,'gsi_4dcoupler_final_traj(), rc =',ier)
    endif
 
-   call timer_pri(6)
+   call timer_allflush(6,root=0)     ! parallel timer table (min/max/avg over tasks)
 
    call gsimain_finalize
 

@@ -187,8 +187,10 @@ subroutine glbsoi
 
 ! If l_hyb_ens is true, then initialize machinery for hybrid ensemble 3dvar
   if(l_hyb_ens) then
+     call timer_ini('glbsoi.hybens_setup')
      call hybens_grid_setup
      call create_ensemble
+     call timer_fnl('glbsoi.hybens_setup')
   end if
 
 ! Check for alternative minimizations
@@ -240,6 +242,7 @@ subroutine glbsoi
   endif
 
 ! Create/setup background error and background error balance
+  call timer_ini('glbsoi.static_B_setup')
   if (regional)then
      call create_balance_vars_reg(mype)
      if(anisotropic) then
@@ -272,11 +275,16 @@ subroutine glbsoi
         call prewgt(mype)
      end if
   end if
+  call timer_fnl('glbsoi.static_B_setup')
 
 ! If l_hyb_ens is true, then read in ensemble perturbations
   if(l_hyb_ens) then
+     call timer_ini('load_ensemble')
      call load_ensemble
+     call timer_fnl('load_ensemble')
+     call timer_ini('hybens_localization_setup')
      call hybens_localization_setup
+     call timer_fnl('hybens_localization_setup')
   end if
 
 ! Set error (variance) for predictors (only use guess)
@@ -480,7 +488,9 @@ subroutine glbsoi
   call destroy_jfunc
 
 ! Finalize observer
+  call timer_ini('glbsoi.observer_finalize')
   call observer_finalize
+  call timer_fnl('glbsoi.observer_finalize')
 
 ! When applicable, finalize ensemble 
   if(l_hyb_ens) then

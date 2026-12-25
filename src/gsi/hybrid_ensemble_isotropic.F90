@@ -1217,6 +1217,7 @@ end subroutine normal_new_factorization_rf_y
     use get_wrf_nmm_ensperts_mod, only: get_wrf_nmm_ensperts_class
     use hybrid_ensemble_parameters, only: region_lat_ens,region_lon_ens
     use mpimod, only: mpi_comm_world
+     use timermod, only: timer_ini,timer_fnl
 
     implicit none
 
@@ -1403,7 +1404,9 @@ end subroutine normal_new_factorization_rf_y
                 endif
     
 !     regional_ensemble_option = 5: ensembles are fv3 regional.
+                call timer_ini('load_ensemble.get_fv3_regional_ensperts')
                 call fv3_regional_enspert%get_fv3_regional_ensperts(en_perts,nelen,ps_bar)
+                call timer_fnl('load_ensemble.get_fv3_regional_ensperts')
    
 
           end select
@@ -3646,16 +3649,21 @@ subroutine bkerror_a_en(grady)
 
 ! Apply variances, as well as vertical & horizontal parts of background error
   if (naensgrp==1) then
+     call timer_ini('bkerror_a_en.bkgcov')
      do ii=1,nsubwin
         call bkgcov_a_en_new_factorization(1,grady%aens(ii,1,1:n_ens))
      end do
+     call timer_fnl('bkerror_a_en.bkgcov')
   else
      allocate(z(nval_loc_en,naensgrp))
      allocate(z2(nval_loc_en))
      do ii=1,nsubwin
+        call timer_ini('bkerror_a_en.ckgcov_ad')
         do ig=1,naensgrp
            call ckgcov_a_en_new_factorization_ad(ig,z(1,ig),grady%aens(ii,ig,1:n_ens))
         enddo
+        call timer_fnl('bkerror_a_en.ckgcov_ad')
+        call timer_ini('bkerror_a_en.ckgcov')
         do ig=1,naensgrp
            z2=zero
            do ig2=1,naensgrp
@@ -3665,6 +3673,7 @@ subroutine bkerror_a_en(grady)
            enddo
            call ckgcov_a_en_new_factorization(ig,z2,grady%aens(ii,ig,1:n_ens))
         enddo
+        call timer_fnl('bkerror_a_en.ckgcov')
      enddo
      deallocate(z,z2)
   endif

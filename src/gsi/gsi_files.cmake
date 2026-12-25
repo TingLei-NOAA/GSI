@@ -382,6 +382,7 @@ m_spdNode.F90
 m_sstNode.F90
 m_stats.f90
 m_stubTimer.f90
+m_wallTimer.f90
 m_swcpNode.F90
 m_tNode.F90
 m_tcamtNode.F90

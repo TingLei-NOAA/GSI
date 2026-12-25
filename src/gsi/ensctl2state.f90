@@ -121,7 +121,7 @@ real(r_kind),pointer,dimension(:,:,:) :: sv_dw=>NULL()
 ! ****************************************************************************
 
 ! Initialize timer
-! call timer_ini(trim(myname))
+call timer_ini(trim(myname))
 
 if(e2sset_flg)call ensctl2state_set(xhat,eval)
 
@@ -279,7 +279,7 @@ endif
 if (nclouds>0) deallocate(clouds)
 
 ! Finalize timer
-! call timer_fnl(trim(myname))
+call timer_fnl(trim(myname))
 
 return 
 end subroutine ensctl2state
@@ -417,7 +417,7 @@ real(r_kind),pointer,dimension(:,:,:) :: rv_dw=>NULL()
 !****************************************************************************
 
 ! Initialize timer
-!call timer_ini(trim(myname))
+call timer_ini(trim(myname))
 
 ! Inquire about chemistry
 if(e2sset_flg)call ensctl2state_set(grad,eval)
@@ -562,7 +562,7 @@ endif
 if (nclouds>0) deallocate(clouds)
 
 ! Finalize timer
-!call timer_fnl(trim(myname))
+call timer_fnl(trim(myname))
 
 return 
 end subroutine ensctl2state_ad

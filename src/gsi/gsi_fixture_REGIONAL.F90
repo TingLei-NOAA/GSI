@@ -55,7 +55,7 @@ subroutine fixture_config()
 
 !> Define the actual extensions (timermod and gfs_ensemble) to be used.
   use hybrid_ensemble_parameters, only: use_gfs_ens
-  use m_stubTimer       , only:      my_timer_mold =>    timer_typemold
+  use m_wallTimer       , only:      my_timer_mold => wallTimer_typemold  ! wall-clock timers (was m_stubTimer)
   use stub_ensmod       , only: stub_ensemble_mold => ensemble_typemold
   use get_gfs_ensmod_mod, only:  gfs_ensemble_mold => ensemble_typemold
 
