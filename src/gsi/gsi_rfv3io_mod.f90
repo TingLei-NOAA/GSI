@@ -4212,7 +4212,6 @@ subroutine gsi_fv3ncdf_writeuv(grd_uv,ges_u,ges_v,add_saved,fv3filenamegin)
              work_bv(:,:,inative)=work_bv(:,:,inative)+workbv2(:,:)
              deallocate(workau2,workbu2,workav2,workbv2)
           else
-             write(6,*)'thinkdeb999'
              call fv3_ll_to_h(work_au(:,:),u2d,nloncase,nlatcase,nlon_regional,nlat_regional,.true.)
              call fv3_ll_to_h(work_av(:,:),v2d,nloncase,nlatcase,nlon_regional,nlat_regional,.true.)
              call earthuv2fv3(u2d,v2d,nlon_regional,nlat_regional,work_bu(:,:,inative),work_bv(:,:,inative))
