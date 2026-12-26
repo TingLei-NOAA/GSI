@@ -2186,11 +2186,15 @@ subroutine call_crtm(obstype,obstime,data_s,nchanl,nreal,ich, &
 !             effective radius of all hydrometer types in that layer to zero
 !             CRTM minimum thresholds: cloud content=1.0E-6 and cloud fraction=1.E-12
               if (.not. regional .and. icfs==0 ) atmosphere(1)%cloud_fraction(k) = cf(kk2)
-              do ii=1,n_clouds_fwd_wk
-                 if(cloud_cont(k,ii) > 1.000_r_kind*1.0E-6_r_kind .and.  atmosphere(1)%cloud_fraction(k) < 1.001_r_kind*1.0E-12_r_kind) then
-                   atmosphere(1)%cloud_fraction(k)=1.001_r_kind*1.0E-12_r_kind
-                 end if
-              end do
+              if (all(cloud(kk2,1:n_clouds_fwd_wk)*c6(k) < 1.0E-6_r_kind)) then
+                 atmosphere(1)%cloud_fraction(k) = one
+              else
+                 do ii=1,n_clouds_fwd_wk
+                   if(cloud_cont(k,ii) > 1.000_r_kind*1.0E-6_r_kind .and.  atmosphere(1)%cloud_fraction(k) < 1.001_r_kind*1.0E-5_r_kind) then
+                     atmosphere(1)%cloud_fraction(k)=1.001_r_kind*1.0E-5_r_kind
+                   end if
+                end do
+              endif
            end if
         endif
      endif
@@ -2242,7 +2246,23 @@ subroutine call_crtm(obstype,obstime,data_s,nchanl,nreal,ich, &
   endif
 
 ! Call CRTM K Matrix model
+  ! -------------------------------------------------------------------
+  ! SANITY CHECK: Fix unphysical soil temperatures before calling CRTM_K_MATRIX
+  ! -------------------------------------------------------------------
+  ! If Soil Temp is outside a plausible physical range (K) and we are on land,
+  ! replace it with the valid Land Skin Temperature.
+  if (surface(1)%land_coverage > 0.0_r_kind) then
+     if (surface(1)%soil_temperature < 220.0_r_kind .or. &
+        surface(1)%soil_temperature > 450.0_r_kind) then
 
+        ! Optional: Print a warning 
+        ! if (mype == 0 .and. i == 1) write(6,*) "WARNING: Fixing bad Soil Temp using Skin Temp at location ", data_s(ilate),
+        ! data_s(ilone) 
+
+        surface(1)%soil_temperature = surface(1)%land_temperature
+     end if
+  end if
+  ! -------------------------------------------------------------------
 
   error_status = 0
   if ( trim(obstype) /= 'modis_aod' .and. trim(obstype) /= 'viirs_aod' ) then

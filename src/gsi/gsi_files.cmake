@@ -1,5 +1,6 @@
 list(APPEND GSI_SRC_C
 blockIO.c
+crc32_c.c
 )
 
 # Class files for WRF interfaces
@@ -265,6 +266,7 @@ guess_grids.F90
 half_nmm_grid2.f90
 hdraobmod.f90
 hilbert_curve.f90
+crc32.F90
 hybrid_ensemble_isotropic.F90
 hybrid_ensemble_parameters.f90
 inc2guess.f90
@@ -282,7 +284,7 @@ intgps.f90
 intgust.f90
 inthowv.f90
 intjcmod.f90
-intjo.f90
+intjo.F90
 intlag.f90
 intlcbas.f90
 intlight.f90
@@ -614,7 +616,7 @@ stpgps.f90
 stpgust.f90
 stphowv.f90
 stpjcmod.f90
-stpjo.f90
+stpjo.F90
 stplcbas.f90
 stplight.f90
 stplwcp.f90
