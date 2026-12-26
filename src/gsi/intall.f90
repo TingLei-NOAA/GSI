@@ -220,7 +220,9 @@ subroutine intall(sval,sbias,rval,rbias)
   qpred=zero_quad
 
 ! Compute RHS in physical space (rval,qpred)
+  call timer_ini('intall.intjo')
   call intjo(rval,qpred,sval,sbias)
+  call timer_fnl('intall.intjo')
 
   if(.not.ltlint)then
 ! RHS for moisture constraint
@@ -298,7 +300,9 @@ subroutine intall(sval,sbias,rval,rbias)
 
 ! Sum over all processors for bias correction terms
 
+  call timer_ini('intall.allreduce')
   call MPI_Allreduce(mpi_in_place, qpred, nrclen, mpi_real16, mpi_sum, mpi_comm_world, ierr)
+  call timer_fnl('intall.allreduce')
 
 
 ! RHS for dry ps constraint: part 2

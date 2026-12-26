@@ -100,6 +100,7 @@ subroutine gsisub(init_pass,last_pass)
 #endif
 
   use mpeu_util, only: die,tell
+  use timermod, only: timer_ini,timer_fnl
 
   implicit none
 
@@ -145,7 +146,9 @@ subroutine gsisub(init_pass,last_pass)
 ! Process any level 2 bufr format land doppler radar winds and create radar wind superob file
   if(wrf_nmm_regional.or.wrf_mass_regional.or.nems_nmmb_regional .or. cmaq_regional &
           .or. fv3_regional) then
+     call timer_ini('gsisub.radar_bufr_read_all')
      if(.not. oneobtest .and. (.not. l2rwthin)) call radar_bufr_read_all(npe,mype) 
+     call timer_fnl('gsisub.radar_bufr_read_all')
   end if
 
 ! Read info files for assimilation of various obs

@@ -674,7 +674,9 @@ subroutine stpcalc(stpinout,sval,sbias,dirx,dval,dbias, &
 
 !    penalties for Jo
      pbcjoi=zero_quad 
+     call timer_ini('stpcalc.stpjo')
      call stpjo(dval,dbias,sval,sbias,sges,pbcjoi,nstep)
+     call timer_fnl('stpcalc.stpjo')
 
      pbcjo=zero_quad
      do ibin=1,nobs_bins          ! == obs_bins
@@ -698,7 +700,9 @@ subroutine stpcalc(stpinout,sval,sbias,dirx,dval,dbias, &
      endif
 
 !    Gather J contributions
+     call timer_ini('stpcalc.allreduce')
      call mpl_allreduce(4,ipen,pbc)
+     call timer_fnl('stpcalc.allreduce')
   
 !    save penalty  and stepsizes
      nsteptot=nsteptot+1

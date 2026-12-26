@@ -326,7 +326,9 @@ _ENTRY_(Iam)
   if (.not.lread_obs_skip) then
 
 !    Read observations from data files
+     call timer_ini('observer.read_obs')
      call read_obs(ndata,mype)
+     call timer_fnl('observer.read_obs')
 
   else
 
@@ -371,7 +373,9 @@ _ENTRY_(Iam)
   endif
   
 ! Locate observations within each subdomain (not to call in 4dvar inner loop)
+  call timer_ini('observer.obs_para')
   if(lobserver.or.(.not.l4dvar)) call obs_para(ndata,mype)
+  call timer_fnl('observer.obs_para')
 
   iamset_ = .true.
 

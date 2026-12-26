@@ -443,6 +443,7 @@ subroutine setuprhsall(ndata,mype,init_pass,last_pass)
      end if
 
 !    Loop over data types to process (for polymorphic obOper%setup() calls)
+     call timer_ini('setuprhsall.setup_obs')
      do is=1,ndat
 
         ! Skip data streams where no obOper has been implemented for now.
@@ -502,6 +503,7 @@ subroutine setuprhsall(ndata,mype,init_pass,last_pass)
         end select
 
      end do
+     call timer_fnl('setuprhsall.setup_obs')
      close(lunin)
 
      ! run cloud analysis in observer
@@ -568,6 +570,7 @@ subroutine setuprhsall(ndata,mype,init_pass,last_pass)
 ! call inquire_obsdiags(miter)
 
 ! Collect information for preconditioning
+  call timer_ini('setuprhsall.reduce')
   if (newpc4pred) then
      call MPI_Allreduce(mpi_in_place, ostats, jpch_rad, mpi_rtype, mpi_sum, mpi_comm_world, ier)
      call MPI_Allreduce(mpi_in_place, rstats, npred*jpch_rad, mpi_real16, mpi_sum, mpi_comm_world, ier)
@@ -601,6 +604,7 @@ subroutine setuprhsall(ndata,mype,init_pass,last_pass)
   
   call mpi_allreduce(awork,awork1,size(awork1),mpi_rtype,mpi_sum, &
        mpi_comm_world,ierror)
+  call timer_fnl('setuprhsall.reduce')
 
 ! Compute and print statistics for radiance, precipitation, and ozone data.
 ! These data types are NOT processed when running in 2dvar mode.  Hence
