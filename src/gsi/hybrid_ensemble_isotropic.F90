@@ -3996,6 +3996,7 @@ subroutine ckgcov_a_en_new_factorization(ig,z,a_en)
   use general_sub2grid_mod, only: general_grid2sub
   use gsi_bundlemod, only: gsi_bundle
   use gsi_bundlemod, only: gsi_bundlegetpointer
+  use timermod, only: timer_ini,timer_fnl
 
   implicit none
 
@@ -4072,8 +4073,12 @@ subroutine ckgcov_a_en_new_factorization(ig,z,a_en)
 ! Make a copy of input variable z to hwork
            hwork=z
            iadvance=2 ; iback=1
+           call timer_ini('a_en_loc.rf_y')
            call new_factorization_rf_y(hwork,iadvance,iback,grd_loc%kend_loc+1-grd_loc%kbegin_loc,ig)
+           call timer_fnl('a_en_loc.rf_y')
+           call timer_ini('a_en_loc.rf_x')
            call new_factorization_rf_x(hwork,iadvance,iback,grd_loc%kend_loc+1-grd_loc%kbegin_loc,ig)
+           call timer_fnl('a_en_loc.rf_x')
         else
 #ifdef LATER
            call sqrt_sf_xy(ig,z,hwork,grd_loc%kbegin_loc,grd_loc%kend_loc)
@@ -4089,7 +4094,9 @@ subroutine ckgcov_a_en_new_factorization(ig,z,a_en)
         write(6,*)'ckgcov_a_en_new_factorization: trouble in alloc(a_en_work)'
         call stop2(999)
      endif
+     call timer_ini('a_en_loc.grid2sub')
      call general_grid2sub(grd_loc,hwork,a_en_work)
+     call timer_fnl('a_en_loc.grid2sub')
 
 ! Retrieve ensemble components from long vector
      ii=0
@@ -4103,12 +4110,14 @@ subroutine ckgcov_a_en_new_factorization(ig,z,a_en)
 
 ! Apply vertical smoother on each ensemble member
      iadvance=2 ; iback=1
+     call timer_ini('a_en_loc.rf_z')
 !$omp parallel do schedule(static,1) private(k)
      do k=1,n_ens
 
         call new_factorization_rf_z(a_en(k)%r3(ipnt)%q,iadvance,iback,ig)
 
      enddo
+     call timer_fnl('a_en_loc.rf_z')
 
   endif
 
@@ -4151,6 +4160,7 @@ subroutine ckgcov_a_en_new_factorization_ad(ig,z,a_en)
   use general_sub2grid_mod, only: general_sub2grid
   use gsi_bundlemod, only: gsi_bundle
   use gsi_bundlemod, only: gsi_bundlegetpointer
+  use timermod, only: timer_ini,timer_fnl
 
   implicit none
 
@@ -4219,12 +4229,14 @@ subroutine ckgcov_a_en_new_factorization_ad(ig,z,a_en)
 
 ! Apply vertical smoother on each ensemble member
      iadvance=1 ; iback=2
+     call timer_ini('a_en_loc.rf_z')
 !$omp parallel do schedule(static,1) private(k)
      do k=1,n_ens
 
         call new_factorization_rf_z(a_en(k)%r3(ipnt)%q,iadvance,iback,ig)
 
      enddo
+     call timer_fnl('a_en_loc.rf_z')
 
 ! To avoid my having to touch the general sub2grid and grid2sub,
 ! get copy for ensemble components to work array
@@ -4242,7 +4254,9 @@ subroutine ckgcov_a_en_new_factorization_ad(ig,z,a_en)
      enddo
 
 ! Convert from subdomain to full horizontal field distributed among processors
+     call timer_ini('a_en_loc.sub2grid')
      call general_sub2grid(grd_loc,a_en_work,hwork)
+     call timer_fnl('a_en_loc.sub2grid')
      deallocate(a_en_work)
 
      if(grd_loc%kend_loc+1-grd_loc%kbegin_loc==0) then
@@ -4253,8 +4267,12 @@ subroutine ckgcov_a_en_new_factorization_ad(ig,z,a_en)
 ! Apply horizontal smoother for number of horizontal scales
         if(regional) then
            iadvance=1 ; iback=2
+           call timer_ini('a_en_loc.rf_x')
            call new_factorization_rf_x(hwork,iadvance,iback,grd_loc%kend_loc+1-grd_loc%kbegin_loc,ig)
+           call timer_fnl('a_en_loc.rf_x')
+           call timer_ini('a_en_loc.rf_y')
            call new_factorization_rf_y(hwork,iadvance,iback,grd_loc%kend_loc+1-grd_loc%kbegin_loc,ig)
+           call timer_fnl('a_en_loc.rf_y')
            z=hwork
         else
            call sqrt_sf_xy_ad(ig,z,hwork,grd_loc%kbegin_loc,grd_loc%kend_loc)
